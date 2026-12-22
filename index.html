@@ -80,6 +80,7 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;font-size:12px;color:var(-
 .bcard::after{content:"";position:absolute;right:-40px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:#ffffff17}.bcard>*{position:relative;z-index:1}.bcard.lock{filter:grayscale(1);opacity:.75}
 .bh{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em}.chip{width:40px;height:30px;border-radius:6px;background:linear-gradient(135deg,#f6d77a,#c79a2c)}.bcard .no{font-size:18px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
 .menu{display:grid}.menu a,.menu button{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-decoration:none;color:var(--ink);font-weight:500;text-align:left;width:100%}.menu>:last-child{border:0}.menu .d{color:var(--red)}.menu .ic{color:var(--blue)}.menu .d .ic{color:var(--red)}
+.scan{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#0b1a33}.scan video{width:100%;height:100%;object-fit:cover;display:block}.scan::after{content:"";position:absolute;inset:20% 16%;border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 999px #0a244770;pointer-events:none}
 .donut{width:130px;height:130px;border-radius:50%;-webkit-mask:radial-gradient(circle,#0000 40px,#000 41px);mask:radial-gradient(circle,#0000 40px,#000 41px)}
 #qrbox{background:#fff;padding:12px;width:max-content;margin:0 auto 8px;border:1px solid var(--line);border-radius:14px}
 svg text{font-size:12px;fill:var(--mute)}
@@ -199,7 +200,7 @@ const noteList=()=>notes().map(n=>`<div class="li"><span class="tic">${ic(n.i)}<
 function custHome(){
   const sv=sum(S.savings.map(x=>x.amt)), lo=S.loans.filter(l=>l.st==='Đang vay');
   const acc=[['Tài khoản thanh toán',ACC,S.pay,'tai-khoan','card'],['Tiền gửi tiết kiệm',S.savings.length+' sổ',sv,'tiet-kiem','percent'],['Khoản vay',lo.length+' khoản',sum(lo.map(l=>l.amt)),'khoan-vay','loan']];
-  const G=[['chuyen-tien','Chuyển tiền'],['qr','QR nhận tiền'],['nap-dt','Nạp điện thoại'],['hoa-don','Hóa đơn'],['tiet-kiem','Tiết kiệm'],['khoan-vay','Khoản vay'],['tai-khoan','Thẻ'],['giao-dich','Lịch sử']];
+  const G=[['chuyen-tien','Chuyển tiền'],['qr','Quét QR'],['nap-dt','Nạp điện thoại'],['hoa-don','Hóa đơn'],['tiet-kiem','Tiết kiệm'],['khoan-vay','Khoản vay'],['tai-khoan','Thẻ'],['giao-dich','Lịch sử']];
   return `<div class="row top"><section class="card bal"><div class="bal-h"><span class="mute">Số dư khả dụng</span><button class="s" data-a="hide" aria-label="${S.hide?'Hiện':'Ẩn'} số dư">${ic(S.hide?'eyeoff':'eye')}</button></div><div class="num">${money(S.pay)}</div><div class="bal-f"><span class="mute">STK ${ACC}</span>${b('topup','+ Nạp tiền')}</div></section>${acc.slice(1).map(a=>`<a class="card sum" href="#${a[3]}"><span class="tic">${ic(a[4])}</span><span><span class="mute">${a[0]}</span><br><b class="num s2">${money(a[2])}</b></span></a>`).join('')}</div>
   <div class="card grid">${G.map(g=>`<a href="#${g[0]}"><i>${ic(V[g[0]][0])}</i>${g[1]}</a>`).join('')}</div>
   <div class="two"><div class="col">${card('Biểu đồ thu chi tháng 12/2026',chart(),'chartc')}${card('Giao dịch gần đây',txl(S.tx.filter(match).slice(0,5))+'<p class="more"><a href="#giao-dich">Xem tất cả →</a></p>')}</div>
@@ -223,7 +224,10 @@ const V={
   :step===2?`${kv([...info,['Phí giao dịch','Miễn phí'],['Số tiền',`<b>${vnd(p.amt)}</b>`]])}<label>Mã OTP (demo: 123456)<input id="otp" inputmode="numeric" maxlength="6" autocomplete="off"></label><div class="row" style="margin-top:12px">${b('back','Quay lại','','')}${b('pay','Xác nhận chuyển tiền','','p')}</div>`
   :`<div class="center"><div class="ok-ic ${p.wait?'w':''}">${ic(p.wait?'clock':'check')}</div><h2>${p.wait?'Đã gửi lệnh, chờ nhân viên duyệt':'Chuyển tiền thành công'}</h2><div class="num">${vnd(p.amt)}</div></div>${kv([...info,['Mã giao dịch',p.id],['Thời gian',p.time]])}<div class="row">${b('again','Giao dịch mới','','p')}${b('go','Về trang chủ','tong-quan','')}</div>`;
   return `<div class="two">${card('',`<ol class="steps">${['Nhập thông tin','Xác nhận','Hoàn tất'].map((t,i)=>`<li class="${i<step?'on':''}"><b>${i+1}</b>${t}</li>`).join('')}</ol>${body}`)}${card('Thông tin giao dịch',`<p class="mute">Số dư khả dụng</p><p class="num s2">${money(S.pay)}</p>${kv([['Phí','Miễn phí'],['Thời gian xử lý','24/7'],['Tự động duyệt','Dưới '+vnd(LIMIT)]])}<p class="mute">Từ ${vnd(LIMIT)} trở lên cần nhân viên duyệt. Tiền được tạm giữ, hoàn lại nếu bị từ chối.</p>`)}</div>`}],
- 'qr':['qr','QR nhận tiền',()=>card('',`<div class="center"><div id="qrbox"></div><p><b>${esc(S.name)}</b><br><span class="mute">${ACC} · An Tâm Banking (demo)</span></p></div>`+form('qr',field('Số tiền muốn nhận (₫)','amt','type="number" inputmode="numeric" min="1000" step="1000"',qrAmt||''),'Tạo mã')+'<p class="mute">Mã QR mẫu, không dùng để chuyển tiền thật.</p>','narrow')],
+ 'qr':['qr','Quét QR',()=>{const L=['Quét mã','Mã của tôi'];if(!L.includes(tab))tab=L[0];
+  const mine=`<div class="center"><div id="qrbox"></div><p><b>${esc(S.name)}</b><br><span class="mute">${ACC} · An Tâm Banking (demo)</span></p></div>`+form('qr',field('Số tiền muốn nhận (₫)','amt','type="number" inputmode="numeric" min="1000" step="1000"',qrAmt||''),'Tạo mã')+'<p class="mute">Mã QR mẫu, không dùng để chuyển tiền thật.</p>';
+  const scan=`<div class="scan"><video id="cam" playsinline muted></video></div><p class="center mute" id="scanmsg">Đưa mã QR vào khung để quét</p><div class="center">${b('pick','Chọn ảnh QR từ thư viện','','')}<input id="qrfile" type="file" accept="image/*" hidden></div>`;
+  return card('',tabs(L)+(tab===L[0]?scan:mine),'narrow')}],
  'nap-dt':['phone','Nạp điện thoại',()=>card('',form('phone',field('Số điện thoại (10 số)','phone','type="tel" inputmode="numeric" pattern="0[0-9]{9}"')+sel('Mệnh giá','amt',[10000,20000,50000,100000,200000,500000].map(v=>[v,vnd(v)])),'Nạp ngay'),'narrow')],
  'tiet-kiem':['percent','Tiết kiệm',()=>{const L=['Danh sách sổ','Mở sổ mới','Tất toán'];if(!L.includes(tab))tab=L[0];
   const rows=close=>S.savings.map(s=>[s.id,s.kind,s.term+' tháng',vnd(s.amt),s.rate+'%',s.due,close?b('close','Tất toán',s.id):b('sview','Chi tiết',s.id)]);
@@ -258,7 +262,32 @@ function loginView(){
   ${form('login',field('Tên đăng nhập','user','autocomplete="off"','khachhang')+field('Mật khẩu','pass','type="password" autocomplete="off"','123456'),'Đăng nhập')}<div class="row" style="justify-content:space-between">${b('forgot','Quên mật khẩu?')}${b('signup','Đăng ký tài khoản')}</div></div></div>`;
 }
 function loadQR(cb){if(window.QRCode)return cb();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=cb;s.onerror=()=>{const e=$('#qrbox');if(e)e.textContent='Không tải được mã QR, hãy kiểm tra mạng.'};document.head.append(s)}
+let stream=null,raf=0;
+function stopCam(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+function loadJsQR(cb){if(window.jsQR)return cb();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=cb;s.onerror=()=>toast('Không tải được bộ quét, hãy kiểm tra mạng');document.head.append(s)}
+async function startCam(){
+  const v=$('#cam'),m=$('#scanmsg');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  catch(e){m.textContent='Không mở được camera. Hãy cho phép quyền camera, hoặc chọn ảnh QR bên dưới.';return}
+  if(!v.isConnected){stopCam();return}
+  v.srcObject=stream;await v.play().catch(()=>{});
+  loadJsQR(()=>{const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+    const tick=()=>{if(!stream)return;if(v.videoWidth){c.width=Math.min(480,v.videoWidth);c.height=c.width*v.videoHeight/v.videoWidth;x.drawImage(v,0,0,c.width,c.height);
+      const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r&&r.data)return onScan(r.data)}
+      raf=requestAnimationFrame(tick)};tick()});
+}
+function onScan(text){stopCam();
+  const m=/^ANTAM-DEMO\|(\d{8,15})\|(\d*)$/.exec(text);
+  if(!m||m[1]===MY_ACC)return modal(`<h2>${m?'Đây là mã của bạn':'Mã QR không hợp lệ'}</h2><p>${m?'Hãy quét mã của người khác.':'Chỉ quét được mã của An Tâm Banking (bản demo).'}</p>${m?'':`<p class="mute">${esc(text.slice(0,80))}</p>`}${b('rescan','Quét lại','','p')}`);
+  const c=S.cus.find(x=>x.acc===m[1]);pending={acc:m[1],to:c?c.name:'',bank:'An Tâm Banking',amt:+m[2]||'',note:S.name+' chuyển tiền'};step=1;
+  location.hash='chuyen-tien';toast('Đã quét mã, kiểm tra thông tin rồi bấm Tiếp tục');
+}
+document.addEventListener('change',async e=>{if(e.target.id!=='qrfile'||!e.target.files[0])return;
+  try{const bm=await createImageBitmap(e.target.files[0]);loadJsQR(()=>{const k=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;const x=c.getContext('2d');x.drawImage(bm,0,0,c.width,c.height);
+    const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);r?onScan(r.data):toast('Không đọc được mã QR trong ảnh')})}catch(err){toast('Không mở được ảnh này')}});
+addEventListener('pagehide',stopCam);
 function render(){
+  stopCam();
   $('#login').hidden=!!role; $('#app').hidden=!role;
   if(!role){if(!$('#login form'))$('#login').innerHTML=loginView();return}
   $('#login').innerHTML='';
@@ -269,8 +298,9 @@ function render(){
   const head=id==='tong-quan'?`<div class="hello"><div><h1>Xin chào, ${esc(nm)} 👋</h1><p>Chúc bạn một ngày tốt lành!</p><p>${ic('calendar')}${new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>${building}</div>`:`<div class="hero"><h1>${title}</h1></div>`;
   $('#view').innerHTML=head+view();
   $('#nc').textContent=notes().length;
-  const bar=role==='kh'?[['tong-quan','Trang chủ'],['chuyen-tien','Chuyển tiền'],['qr','QR','mid'],['giao-dich','Lịch sử'],['ca-nhan','Cá nhân']]:[['tong-quan','Trang chủ'],['khach-hang','Khách hàng'],['giao-dich','Giao dịch','mid'],['khoan-vay','Khoản vay'],['ca-nhan','Thêm']];
+  const bar=role==='kh'?[['tong-quan','Trang chủ'],['chuyen-tien','Chuyển tiền'],['qr','Quét QR','mid'],['giao-dich','Lịch sử'],['ca-nhan','Cá nhân']]:[['tong-quan','Trang chủ'],['khach-hang','Khách hàng'],['giao-dich','Giao dịch','mid'],['khoan-vay','Khoản vay'],['ca-nhan','Thêm']];
   $('#tabbar').innerHTML=bar.map(([k,t,c=''])=>`<a href="#${k}" class="${c} ${k===id?'on':''}"><span class="pill">${ic(V[k][0])}</span><span class="lb">${t}</span></a>`).join('');
+  if($('#cam'))startCam();
   if($('#qrbox'))loadQR(()=>{const e=$('#qrbox');if(e&&!e.children.length)new QRCode(e,{text:`ANTAM-DEMO|${MY_ACC}|${qrAmt}`,width:180,height:180})});
 }
 let timer;
@@ -281,7 +311,7 @@ let pending;
 
 const A={
  logout:()=>{role=null;pending=null;step=1;q='';$('#q').value='';try{sessionStorage.removeItem('antam-role')}catch(e){}location.hash='';render()},
- tab:i=>{tab=i;render()}, go:i=>{location.hash=i},
+ tab:i=>{tab=i;render()}, go:i=>{location.hash=i}, pick:()=>$('#qrfile').click(), rescan:()=>{$('#dlg').close();render()},
  who:i=>{const c=S.cus.find(x=>x.name===i);$('#view [name=to]').value=i;if(c)$('#view [name=acc]').value=c.acc},
  install:()=>modal('<h2>Cài lên điện thoại</h2><p><b>iPhone (Safari):</b> bấm nút Chia sẻ, chọn "Thêm vào MH chính".</p><p><b>Chrome (Android):</b> bấm ⋮, chọn "Thêm vào màn hình chính".</p><p><b>Samsung Internet:</b> bấm ≡, chọn "Thêm trang vào", rồi "Màn hình chờ".</p>'), back:()=>{step=1;render()}, again:()=>{pending=null;step=1;render()},
  forgot:()=>modal('<h2>Quên mật khẩu</h2><p>Đây là bản demo. Mật khẩu là 123456.</p>'),
